@@ -11,11 +11,11 @@ const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
 
 const pool = new Pool({
-  user: 'neuro_user',
-  password: 'neuro_pass',
-  host: 'localhost',
-  port: 5432,
-  database: 'neuro_tracker'
+  user: process.env.PGUSER || 'neuro_user',
+  password: process.env.PGPASSWORD || 'neuro_pass',
+  host: process.env.PGHOST || 'localhost',
+  port: Number(process.env.PGPORT) || 5432,
+  database: process.env.PGDATABASE || 'neuro_tracker'
 });
 
 app.use(express.json({ limit: '50mb' }));

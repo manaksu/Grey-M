@@ -1,15 +1,14 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16
     container_name: neuro-tracker-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: neuro_tracker
       POSTGRES_USER: neuro_user
       POSTGRES_PASSWORD: neuro_pass
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,6 +16,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  app:
+    build: .
+    image: neuro-tracker-app
+    container_name: neuro-tracker-app
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: neuro_user
+      PGPASSWORD: neuro_pass
+      PGDATABASE: neuro_tracker
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${APP_PORT:-3060}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

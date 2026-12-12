@@ -13,29 +13,31 @@ Learning tracker for neuroscience. Node.js, Express, PostgreSQL.
 
 ## Quick Start
 
-### Prerequisites
+### Run in Docker (recommended)
 
-- Node.js 18+
-- Docker and Docker Compose
-- PostgreSQL 16 (via Docker or local)
-
-### Installation
+Requires Docker with Compose. Runs the app and Postgres 16 together and restarts them with Docker.
 
 ```bash
-# Clone or download the project
 cd neuro-tracker
+docker compose up -d --build
+```
 
-# Start Postgres database
-docker compose up -d
+Open `http://localhost:3060`. Set `APP_PORT` to publish on another port, e.g. `APP_PORT=8080 docker compose up -d`.
+Both ports are bound to `127.0.0.1` only, since the app has no login.
 
-# Install dependencies
+After pulling new code, run `docker compose up -d --build` again to rebuild the app image. Data lives in the `postgres_data` volume and survives rebuilds; `docker compose down -v` deletes it.
+
+### Run the app outside Docker
+
+Requires Node.js 18+. Start only the database in Docker, then run the server locally on port 3000:
+
+```bash
+docker compose up -d postgres
 npm install
-
-# Start the server
 npm start
 ```
 
-The app will be available at `http://localhost:3000`
+The server reads `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` and `PORT`, defaulting to the Compose values on `localhost`.
 
 ### Database
 
