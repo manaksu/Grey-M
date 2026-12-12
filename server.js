@@ -1,5 +1,8 @@
 const express = require('express');
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Keep DATE columns as 'YYYY-MM-DD' strings so no timezone shift can move them a day.
+types.setTypeParser(1082, value => value);
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
@@ -239,6 +242,31 @@ app.get('/api/weeks', async (req, res) => {
       GROUP BY 1
     `);
     res.json({ ...meta.rows[0], weeks: activity.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/weeks/:week/entries', async (req, res) => {
+  const week = parseInt(req.params.week, 10);
+  if (!Number.isInteger(week) || week < 1 || week > 53) {
+    return res.status(400).json({ error: 'Week must be 1-53' });
+  }
+  try {
+    const range = await pool.query(`
+      SELECT to_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int || '-' || $1, 'IYYY-IW') AS start_date,
+             to_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int || '-' || $1, 'IYYY-IW') + 6 AS end_date
+    `, [week]);
+    const { start_date, end_date } = range.rows[0];
+    const result = await pool.query(`
+      SELECT e.id, e.topic_id, t.name AS topic_name, e.type, e.date, e.minutes,
+             e.confidence, e.body, e.source_link, e.created_at
+      FROM entries e JOIN topics t ON t.id = e.topic_id
+      WHERE e.date BETWEEN $1 AND $2
+      ORDER BY e.date DESC, e.created_at DESC
+    `, [start_date, end_date]);
+    res.json({ week, start_date, end_date, entries: result.rows });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });

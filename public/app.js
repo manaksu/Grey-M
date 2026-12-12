@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadTopics();
   loadProgress();
-  loadWeeks();
   document.getElementById('addTopicBtn').addEventListener('click', addTopic);
   document.getElementById('newTopicInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addTopic();
@@ -30,6 +29,11 @@ function showApp() {
   document.getElementById('infoView').style.display = 'none';
   document.getElementById('appView').style.display = 'block';
   window.scrollTo(0, 0);
+}
+
+function localToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 function dayString(value) {
@@ -89,6 +93,8 @@ function renderTopics() {
 // Select a topic
 function selectTopic(topic) {
   selectedTopic = topic;
+  selectedWeek = null;
+  markSelectedWeek();
   loadEntries();
   renderTopics();
 }
@@ -170,7 +176,7 @@ function renderEntries() {
         </div>
         <div class="form-group">
           <label>Date</label>
-          <input type="date" id="entryDate" required value="${new Date().toISOString().split('T')[0]}" />
+          <input type="date" id="entryDate" required value="${localToday()}" />
         </div>
         <div class="form-group">
           <label>Minutes</label>
@@ -212,36 +218,111 @@ function renderEntries() {
   if (entries.length > 0) {
     const list = document.createElement('div');
     list.style.marginTop = '20px';
-    entries.forEach(entry => {
-      const age = daysSince(entry.date);
-      const review = age > REVIEW_AFTER_DAYS
-        ? `<span class="entry-review">Review · ${age} days old</span>`
-        : '';
-      const safeLink = /^https?:\/\//i.test(entry.source_link || '') ? escapeHtml(entry.source_link) : '';
-      const item = document.createElement('div');
-      item.className = 'entry-item';
-      item.innerHTML = `
-        <div class="entry-header">
-          <span class="entry-type">${escapeHtml(entry.type)}</span>
-        </div>
-        <div class="entry-meta">
-          <span>${dayString(entry.date)}</span>
-          <span>${entry.minutes} min</span>
-          <span>${entry.confidence}/5</span>
-          ${review}
-        </div>
-        <div class="entry-body">${escapeHtml(entry.body)}</div>
-        ${safeLink ? `<a class="entry-source" href="${safeLink}" target="_blank" rel="noopener">${safeLink}</a>` : ''}
-        <div id="images-${entry.id}" class="images-list"></div>
-        <div class="entry-actions">
-          <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
-        </div>
-      `;
-      list.appendChild(item);
-      loadImages(entry.id);
-    });
+    entries.forEach(entry => list.appendChild(buildEntryItem(entry, false)));
     content.appendChild(list);
   }
+}
+
+function buildEntryItem(entry, showTopic) {
+  const age = daysSince(entry.date);
+  const review = age > REVIEW_AFTER_DAYS
+    ? `<span class="entry-review">Review · ${age} days old</span>`
+    : '';
+  const safeLink = /^https?:\/\//i.test(entry.source_link || '') ? escapeHtml(entry.source_link) : '';
+  const topic = showTopic ? `<span class="entry-topic">${escapeHtml(entry.topic_name)}</span>` : '';
+  const item = document.createElement('div');
+  item.className = 'entry-item';
+  item.innerHTML = `
+    <div class="entry-header">
+      <span class="entry-type">${escapeHtml(entry.type)}</span>
+      ${topic}
+    </div>
+    <div class="entry-meta">
+      <span>${dayString(entry.date)}</span>
+      <span>${entry.minutes} min</span>
+      <span>${entry.confidence}/5</span>
+      ${review}
+    </div>
+    <div class="entry-body">${escapeHtml(entry.body)}</div>
+    ${safeLink ? `<a class="entry-source" href="${safeLink}" target="_blank" rel="noopener">${safeLink}</a>` : ''}
+    <div id="images-${entry.id}" class="images-list"></div>
+    <div class="entry-actions">
+      <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
+    </div>
+  `;
+  loadImages(entry.id);
+  return item;
+}
+
+// Week filter
+let selectedWeek = null;
+
+async function selectWeek(week) {
+  if (selectedWeek === week) {
+    clearWeek();
+    return;
+  }
+  selectedWeek = week;
+  selectedTopic = null;
+  showApp();
+  renderTopics();
+  markSelectedWeek();
+  await loadWeekEntries();
+}
+
+function clearWeek() {
+  selectedWeek = null;
+  markSelectedWeek();
+  renderEntries();
+}
+
+function markSelectedWeek() {
+  document.querySelectorAll('.week-num').forEach(cell => {
+    cell.classList.toggle('selected', Number(cell.dataset.week) === selectedWeek);
+  });
+}
+
+function formatDay(value) {
+  const [y, m, d] = dayString(value).split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+async function loadWeekEntries() {
+  try {
+    const response = await fetch(`${API_BASE}/weeks/${selectedWeek}/entries`);
+    renderWeekEntries(await response.json());
+  } catch (err) {
+    console.error('Error loading week entries:', err);
+  }
+}
+
+function renderWeekEntries(data) {
+  const content = document.getElementById('entriesContent');
+  const minutes = data.entries.reduce((sum, e) => sum + e.minutes, 0);
+  const count = data.entries.length;
+
+  content.innerHTML = `
+    <div class="week-view-header">
+      <div>
+        <div class="week-view-title">Week ${data.week}</div>
+        <div class="week-view-meta">${formatDay(data.start_date)} – ${formatDay(data.end_date)} · ${minutes} min · ${count} ${count === 1 ? 'entry' : 'entries'}</div>
+      </div>
+      <button class="week-view-clear" onclick="clearWeek()">Clear</button>
+    </div>
+  `;
+
+  if (count === 0) {
+    content.insertAdjacentHTML('beforeend', '<div class="placeholder">No study logged this week</div>');
+    return;
+  }
+  const list = document.createElement('div');
+  data.entries.forEach(entry => list.appendChild(buildEntryItem(entry, true)));
+  content.appendChild(list);
+}
+
+function refreshEntries() {
+  if (selectedWeek) loadWeekEntries();
+  else loadEntries();
 }
 
 // Load images for an entry
@@ -298,7 +379,7 @@ async function deleteImage(imageId, event) {
 
   try {
     await fetch(`${API_BASE}/images/${imageId}`, { method: 'DELETE' });
-    loadEntries();
+    refreshEntries();
   } catch (err) {
     console.error('Error deleting image:', err);
   }
@@ -344,7 +425,7 @@ async function deleteEntry(entryId) {
 
   try {
     await fetch(`${API_BASE}/entries/${entryId}`, { method: 'DELETE' });
-    loadEntries();
+    refreshEntries();
     loadProgress();
     loadTopics();
   } catch (err) {
@@ -377,23 +458,32 @@ async function loadWeeks() {
     const data = await response.json();
     const byWeek = new Map(data.weeks.map(w => [w.week, w]));
     const strip = document.getElementById('weekStrip');
+    const firstRender = strip.childElementCount === 0;
     strip.innerHTML = '';
 
     for (let n = 1; n <= data.total_weeks; n++) {
-      const cell = document.createElement('span');
+      const cell = document.createElement('button');
       const activity = byWeek.get(n);
+      cell.type = 'button';
       cell.className = 'week-num';
+      cell.dataset.week = n;
       if (n === data.current_week) cell.classList.add('current');
       else if (n > data.current_week) cell.classList.add('future');
       else if (activity) cell.classList.add('studied');
+      cell.disabled = n > data.current_week;
       cell.textContent = n;
       cell.title = activity
         ? `Week ${n} · ${activity.minutes} min · ${activity.entries} ${activity.entries === 1 ? 'entry' : 'entries'}`
         : `Week ${n} · no study logged`;
+      cell.addEventListener('click', () => selectWeek(n));
       strip.appendChild(cell);
     }
+    markSelectedWeek();
 
-    strip.querySelector('.current')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const current = strip.querySelector('.current');
+    if (firstRender && current) {
+      strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2;
+    }
   } catch (err) {
     console.error('Error loading weeks:', err);
   }
