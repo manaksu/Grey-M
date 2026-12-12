@@ -498,16 +498,18 @@ section {
 .neuron-graphic {
   background: white;
   border: 1px solid #e0e0e0;
-  padding: 40px 24px;
+  padding: 24px;
   margin-bottom: 20px;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
-.neuron-graphic svg {
+.neuron-graphic img {
   width: 100%;
-  max-width: 300px;
+  max-width: 400px;
   height: auto;
+  display: block;
 }
 
 .info-footer {
