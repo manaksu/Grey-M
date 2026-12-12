@@ -44,6 +44,11 @@ const initializeSchema = async () => {
       await pool.query('INSERT INTO topics (name) VALUES ($1) ON CONFLICT DO NOTHING', [name]);
     }
   }
+  await pool.query(`
+    INSERT INTO settings (key, value)
+    VALUES ('plan_start', date_trunc('week', CURRENT_DATE)::date::text)
+    ON CONFLICT (key) DO NOTHING
+  `);
   console.log('Schema initialized');
 };
 
@@ -225,23 +230,64 @@ app.delete('/api/images/:id', async (req, res) => {
   }
 });
 
-// WEEKS OF THE CURRENT ISO YEAR
+// PLAN: weeks are 7-day blocks counted from the plan start date
+const PLAN_LENGTH = 52;
+
+const getPlanStart = async () => {
+  const { rows } = await pool.query(`SELECT value FROM settings WHERE key = 'plan_start'`);
+  return rows[0].value;
+};
+
+app.get('/api/settings', async (req, res) => {
+  try {
+    res.json({ plan_start: await getPlanStart() });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/settings', async (req, res) => {
+  const { plan_start } = req.body;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(plan_start || '') || isNaN(Date.parse(plan_start))) {
+    return res.status(400).json({ error: 'plan_start must be a YYYY-MM-DD date' });
+  }
+  try {
+    await pool.query(
+      `INSERT INTO settings (key, value) VALUES ('plan_start', $1)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [plan_start]
+    );
+    res.json({ plan_start });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/weeks', async (req, res) => {
   try {
-    const meta = await pool.query(`
-      SELECT EXTRACT(WEEK FROM CURRENT_DATE)::int AS current_week,
-             EXTRACT(ISOYEAR FROM CURRENT_DATE)::int AS year,
-             EXTRACT(WEEK FROM make_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int, 12, 28))::int AS total_weeks
-    `);
+    const planStart = await getPlanStart();
+    const meta = await pool.query(
+      `SELECT ((CURRENT_DATE - $1::date) / 7 + 1)::int AS current_week,
+              CURRENT_DATE < $1::date AS not_started`,
+      [planStart]
+    );
     const activity = await pool.query(`
-      SELECT EXTRACT(WEEK FROM date)::int AS week,
+      SELECT ((date - $1::date) / 7 + 1)::int AS week,
              SUM(minutes)::int AS minutes,
              COUNT(*)::int AS entries
       FROM entries
-      WHERE EXTRACT(ISOYEAR FROM date) = EXTRACT(ISOYEAR FROM CURRENT_DATE)
+      WHERE date >= $1::date AND date < $1::date + $2 * 7
       GROUP BY 1
-    `);
-    res.json({ ...meta.rows[0], weeks: activity.rows });
+    `, [planStart, PLAN_LENGTH]);
+    const { current_week, not_started } = meta.rows[0];
+    res.json({
+      plan_start: planStart,
+      total_weeks: PLAN_LENGTH,
+      current_week: not_started ? 0 : current_week,
+      weeks: activity.rows
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
@@ -250,14 +296,15 @@ app.get('/api/weeks', async (req, res) => {
 
 app.get('/api/weeks/:week/entries', async (req, res) => {
   const week = parseInt(req.params.week, 10);
-  if (!Number.isInteger(week) || week < 1 || week > 53) {
-    return res.status(400).json({ error: 'Week must be 1-53' });
+  if (!Number.isInteger(week) || week < 1 || week > PLAN_LENGTH) {
+    return res.status(400).json({ error: `Week must be 1-${PLAN_LENGTH}` });
   }
   try {
-    const range = await pool.query(`
-      SELECT to_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int || '-' || $1, 'IYYY-IW') AS start_date,
-             to_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int || '-' || $1, 'IYYY-IW') + 6 AS end_date
-    `, [week]);
+    const range = await pool.query(
+      `SELECT ($1::date + ($2 - 1) * 7)::text AS start_date,
+              ($1::date + ($2 - 1) * 7 + 6)::text AS end_date`,
+      [await getPlanStart(), week]
+    );
     const { start_date, end_date } = range.rows[0];
     const result = await pool.query(`
       SELECT e.id, e.topic_id, t.name AS topic_name, e.type, e.date, e.minutes,

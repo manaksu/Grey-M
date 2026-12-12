@@ -7,20 +7,27 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav id="weekStrip" class="week-strip" aria-label="Weeks of the year"></nav>
-  <div id="infoView" class="info-view">
-    <div class="container">
-      <header class="page-header">
-        <h1>Neuro Tracker</h1>
-        <p>Learn neuroscience. Track your progress.</p>
-      </header>
+  <nav id="weekStrip" class="week-strip" aria-label="Weeks of the study plan"></nav>
 
-      <section class="overview">
-        <h2>Neuroscience</h2>
-        <p>The scientific study of the nervous system. How brains work. How 86 billion neurons generate thought, memory, emotion, consciousness.</p>
-        <blockquote>"The brain is both the glory and the mystery of the world."</blockquote>
-        <p class="quote-credit">— Santiago Ramón y Cajal</p>
-      </section>
+  <div class="container">
+    <header class="page-header">
+      <h1>Neuro Tracker</h1>
+      <p>A year of neuroscience, one week at a time.</p>
+      <nav class="section-links" aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#this-week">This week</a>
+        <a href="#plan">The year</a>
+        <a href="#log">Log</a>
+        <a href="#reference">Reference</a>
+      </nav>
+    </header>
+
+    <section id="overview" class="page-section">
+      <div class="section-label">Overview</div>
+      <h2>Neuroscience</h2>
+      <p>The scientific study of the nervous system. How brains work. How 86 billion neurons generate thought, memory, emotion, consciousness.</p>
+      <blockquote>"The brain is both the glory and the mystery of the world."</blockquote>
+      <p class="quote-credit">— Santiago Ramón y Cajal</p>
 
       <figure class="neuron-section">
         <img src="img/cajal-purkinje-cell.webp" width="367" height="544"
@@ -28,64 +35,35 @@
         <figcaption>Purkinje cell from the pigeon cerebellum. Santiago Ramón y Cajal, 1899.</figcaption>
       </figure>
 
-      <section class="about-cajal">
-        <h2>Santiago Ramón y Cajal (1852–1934)</h2>
-        <p>Spanish physician, anatomist, and artist. Nobel Prize in Physiology or Medicine, 1906. Father of modern neuroscience.</p>
-        <p>Using Camillo Golgi's silver staining technique, Cajal made thousands of drawings of neurons across the brain. Each drawing was an act of observation—patient, precise, artistic. He revealed what the microscope saw and what the eye could understand: individual cells, distinct and separate, connected but autonomous.</p>
-        <p>His meticulous observation method endures: careful looking, precise drawing, patient documentation. These principles guide neuroscience research today.</p>
-      </section>
+      <h2>Santiago Ramón y Cajal (1852–1934)</h2>
+      <p>Spanish physician, anatomist, and artist. Nobel Prize in Physiology or Medicine, 1906. Father of modern neuroscience.</p>
+      <p>Using Camillo Golgi's silver staining technique, Cajal made thousands of drawings of neurons across the brain. Each drawing was an act of observation—patient, precise, artistic. He revealed what the microscope saw and what the eye could understand: individual cells, distinct and separate, connected but autonomous.</p>
+      <p>His meticulous observation method endures: careful looking, precise drawing, patient documentation. These principles guide neuroscience research today.</p>
+    </section>
 
-      <section class="brain-structures">
-        <h2>Brain Structures Reference</h2>
-
-        <div class="structure-group">
-          <h3>Cerebrum</h3>
-          <ul>
-            <li><strong>Cerebral Cortex</strong> — Conscious thought, decision-making, language, motor control</li>
-            <li><strong>Frontal Lobe</strong> — Executive function, planning, voluntary movement, personality</li>
-            <li><strong>Parietal Lobe</strong> — Sensory processing, spatial awareness, touch, temperature, pain</li>
-            <li><strong>Temporal Lobe</strong> — Memory, auditory processing, emotion, language comprehension</li>
-            <li><strong>Occipital Lobe</strong> — Visual processing and perception</li>
-            <li><strong>Corpus Callosum</strong> — Communication between left and right hemispheres</li>
-          </ul>
-        </div>
-
-        <div class="structure-group">
-          <h3>Limbic System</h3>
-          <ul>
-            <li><strong>Hippocampus</strong> — Memory formation and consolidation</li>
-            <li><strong>Amygdala</strong> — Emotion processing, fear response, memory modulation</li>
-            <li><strong>Thalamus</strong> — Sensory relay station, processes and routes sensory information</li>
-            <li><strong>Hypothalamus</strong> — Homeostasis, temperature, hunger, hormone regulation</li>
-            <li><strong>Pituitary Gland</strong> — Master endocrine gland, hormone secretion</li>
-          </ul>
-        </div>
-
-        <div class="structure-group">
-          <h3>Motor & Coordination</h3>
-          <ul>
-            <li><strong>Cerebellum</strong> — Balance, coordination, motor refinement</li>
-            <li><strong>Basal Ganglia</strong> — Motor planning, habit formation, motor coordination</li>
-          </ul>
-        </div>
-
-        <div class="structure-group">
-          <h3>Brainstem</h3>
-          <ul>
-            <li><strong>Midbrain</strong> — Visual and auditory processing, motor control</li>
-            <li><strong>Pons</strong> — Bridge between brain and spinal cord, respiration</li>
-            <li><strong>Medulla Oblongata</strong> — Vital functions: heart rate, respiration, blood pressure</li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="cta-section">
-        <button id="startBtn" class="cta-button">Begin Learning</button>
+    <section id="this-week" class="page-section">
+      <div class="section-label">This week</div>
+      <div id="weekDetail" class="week-detail"></div>
+      <div class="plan-start">
+        <label for="planStart">Plan started</label>
+        <input type="date" id="planStart">
+        <span class="plan-start-hint">Week 1 begins on this date. Each week after is the next seven days.</span>
       </div>
-    </div>
+    </section>
+
+    <section id="plan" class="page-section">
+      <div class="section-label">The year</div>
+      <h2>52 weeks, eight units</h2>
+      <p>Each unit builds on the last, and ends with a review week to consolidate before moving on. Click any week to see its direction and what you logged.</p>
+      <div id="planList" class="plan-list"></div>
+    </section>
   </div>
 
-  <div id="appView" class="app-view" style="display: none;">
+  <section id="log" class="page-section log-section">
+    <div class="log-heading">
+      <div class="section-label">Log</div>
+      <h2>Your study log</h2>
+    </div>
     <div class="layout">
       <aside class="progress-panel">
         <div class="panel-header">Progress</div>
@@ -109,7 +87,6 @@
           <div class="chart-header">14-Day</div>
           <div id="chart" class="chart"></div>
         </div>
-        <button id="backBtn" class="back-btn">Back to Overview</button>
       </aside>
 
       <main>
@@ -125,13 +102,61 @@
         <section class="entries-section">
           <div class="section-header">Entries</div>
           <div id="entriesContent" class="entries-content">
-            <div class="placeholder">Select topic</div>
+            <div class="placeholder">Select a topic to view or add entries</div>
           </div>
         </section>
       </main>
     </div>
+  </section>
+
+  <div class="container">
+    <section id="reference" class="page-section brain-structures">
+      <div class="section-label">Reference</div>
+      <h2>Brain structures</h2>
+
+      <div class="structure-group">
+        <h3>Cerebrum</h3>
+        <ul>
+          <li><strong>Cerebral Cortex</strong> — Conscious thought, decision-making, language, motor control</li>
+          <li><strong>Frontal Lobe</strong> — Executive function, planning, voluntary movement, personality</li>
+          <li><strong>Parietal Lobe</strong> — Sensory processing, spatial awareness, touch, temperature, pain</li>
+          <li><strong>Temporal Lobe</strong> — Memory, auditory processing, emotion, language comprehension</li>
+          <li><strong>Occipital Lobe</strong> — Visual processing and perception</li>
+          <li><strong>Corpus Callosum</strong> — Communication between left and right hemispheres</li>
+        </ul>
+      </div>
+
+      <div class="structure-group">
+        <h3>Limbic System</h3>
+        <ul>
+          <li><strong>Hippocampus</strong> — Memory formation and consolidation</li>
+          <li><strong>Amygdala</strong> — Emotion processing, fear response, memory modulation</li>
+          <li><strong>Thalamus</strong> — Sensory relay station, processes and routes sensory information</li>
+          <li><strong>Hypothalamus</strong> — Homeostasis, temperature, hunger, hormone regulation</li>
+          <li><strong>Pituitary Gland</strong> — Master endocrine gland, hormone secretion</li>
+        </ul>
+      </div>
+
+      <div class="structure-group">
+        <h3>Motor & Coordination</h3>
+        <ul>
+          <li><strong>Cerebellum</strong> — Balance, coordination, motor refinement</li>
+          <li><strong>Basal Ganglia</strong> — Motor planning, habit formation, motor coordination</li>
+        </ul>
+      </div>
+
+      <div class="structure-group">
+        <h3>Brainstem</h3>
+        <ul>
+          <li><strong>Midbrain</strong> — Visual and auditory processing, motor control</li>
+          <li><strong>Pons</strong> — Bridge between brain and spinal cord, respiration</li>
+          <li><strong>Medulla Oblongata</strong> — Vital functions: heart rate, respiration, blood pressure</li>
+        </ul>
+      </div>
+    </section>
   </div>
 
+  <script src="curriculum.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

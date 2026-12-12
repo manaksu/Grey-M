@@ -1,35 +1,21 @@
 let selectedTopic = null;
 let topics = [];
 let entries = [];
+let weekInfo = null;
+let selectedWeek = null;
 
 const API_BASE = '/api';
+const REVIEW_AFTER_DAYS = 7;
 
-// Initialize
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('startBtn').addEventListener('click', showApp);
-  document.getElementById('backBtn').addEventListener('click', showInfo);
-
   loadTopics();
   loadProgress();
   document.getElementById('addTopicBtn').addEventListener('click', addTopic);
   document.getElementById('newTopicInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addTopic();
   });
+  document.getElementById('planStart').addEventListener('change', changePlanStart);
 });
-
-const REVIEW_AFTER_DAYS = 7;
-
-function showInfo() {
-  document.getElementById('infoView').style.display = 'block';
-  document.getElementById('appView').style.display = 'none';
-  window.scrollTo(0, 0);
-}
-
-function showApp() {
-  document.getElementById('infoView').style.display = 'none';
-  document.getElementById('appView').style.display = 'block';
-  window.scrollTo(0, 0);
-}
 
 function localToday() {
   const now = new Date();
@@ -40,15 +26,26 @@ function dayString(value) {
   return String(value).slice(0, 10);
 }
 
-function daysSince(value) {
+function parseDay(value) {
   const [y, m, d] = dayString(value).split('-').map(Number);
-  const then = new Date(y, m - 1, d);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((today - then) / 86400000);
+  return new Date(y, m - 1, d);
 }
 
-// Load all topics
+function daysSince(value) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - parseDay(value)) / 86400000);
+}
+
+function formatDay(value) {
+  return parseDay(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function entryCount(n) {
+  return `${n} ${n === 1 ? 'entry' : 'entries'}`;
+}
+
+// Topics
 async function loadTopics() {
   try {
     const response = await fetch(`${API_BASE}/topics`);
@@ -59,7 +56,6 @@ async function loadTopics() {
   }
 }
 
-// Render topics list
 function renderTopics() {
   const list = document.getElementById('topicsList');
   list.innerHTML = '';
@@ -90,20 +86,15 @@ function renderTopics() {
   });
 }
 
-// Select a topic
 function selectTopic(topic) {
   selectedTopic = topic;
-  selectedWeek = null;
-  markSelectedWeek();
   loadEntries();
   renderTopics();
 }
 
-// Add new topic
 async function addTopic() {
   const input = document.getElementById('newTopicInput');
   const name = input.value.trim();
-
   if (!name) return;
 
   try {
@@ -121,7 +112,6 @@ async function addTopic() {
   }
 }
 
-// Delete topic
 async function deleteTopic(topicId, event) {
   event.stopPropagation();
   if (!confirm('Delete this topic and all its entries?')) return;
@@ -130,15 +120,16 @@ async function deleteTopic(topicId, event) {
     await fetch(`${API_BASE}/topics/${topicId}`, { method: 'DELETE' });
     if (selectedTopic?.id === topicId) {
       selectedTopic = null;
-      document.getElementById('entriesContent').innerHTML = '<p class="placeholder">Select a topic to view or add entries</p>';
+      renderEntries();
     }
     loadTopics();
+    loadProgress();
   } catch (err) {
     console.error('Error deleting topic:', err);
   }
 }
 
-// Load entries for selected topic
+// Entries for the selected topic
 async function loadEntries() {
   if (!selectedTopic) return;
 
@@ -151,12 +142,11 @@ async function loadEntries() {
   }
 }
 
-// Render entries
 function renderEntries() {
   const content = document.getElementById('entriesContent');
 
   if (!selectedTopic) {
-    content.innerHTML = '<p class="placeholder">Select a topic to view or add entries</p>';
+    content.innerHTML = '<div class="placeholder">Select a topic to view or add entries</div>';
     return;
   }
 
@@ -245,97 +235,211 @@ function buildEntryItem(entry, showTopic) {
     </div>
     <div class="entry-body">${escapeHtml(entry.body)}</div>
     ${safeLink ? `<a class="entry-source" href="${safeLink}" target="_blank" rel="noopener">${safeLink}</a>` : ''}
-    <div id="images-${entry.id}" class="images-list"></div>
+    <div class="images-list" data-entry-images="${entry.id}"></div>
     <div class="entry-actions">
       <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
     </div>
   `;
-  loadImages(entry.id);
+  loadImages(entry.id, item.querySelector('.images-list'));
   return item;
 }
 
-// Week filter
-let selectedWeek = null;
+// Study plan weeks
+async function loadWeeks() {
+  try {
+    const response = await fetch(`${API_BASE}/weeks`);
+    const data = await response.json();
+    const recenter = !weekInfo || weekInfo.plan_start !== data.plan_start;
+    weekInfo = { ...data, byWeek: new Map(data.weeks.map(w => [w.week, w])) };
 
-async function selectWeek(week) {
-  if (selectedWeek === week) {
-    clearWeek();
-    return;
+    if (selectedWeek === null) {
+      selectedWeek = Math.min(Math.max(data.current_week, 1), data.total_weeks);
+    }
+    document.getElementById('planStart').value = data.plan_start;
+
+    renderStrip(recenter);
+    renderPlanList();
+    loadWeekDetail();
+  } catch (err) {
+    console.error('Error loading weeks:', err);
   }
-  selectedWeek = week;
-  selectedTopic = null;
-  showApp();
-  renderTopics();
-  markSelectedWeek();
-  await loadWeekEntries();
 }
 
-function clearWeek() {
-  selectedWeek = null;
-  markSelectedWeek();
-  renderEntries();
+function weekState(n) {
+  return {
+    current: n === weekInfo.current_week,
+    future: n > weekInfo.current_week,
+    activity: weekInfo.byWeek.get(n)
+  };
 }
 
-function markSelectedWeek() {
-  document.querySelectorAll('.week-num').forEach(cell => {
-    cell.classList.toggle('selected', Number(cell.dataset.week) === selectedWeek);
+function weekTooltip(n) {
+  const { activity } = weekState(n);
+  const title = PLAN_WEEKS[n - 1].title;
+  return activity
+    ? `Week ${n}: ${title} · ${activity.minutes} min · ${entryCount(activity.entries)}`
+    : `Week ${n}: ${title}`;
+}
+
+function renderStrip(recenter) {
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = '';
+
+  for (let n = 1; n <= weekInfo.total_weeks; n++) {
+    const { current, future, activity } = weekState(n);
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'week-num';
+    cell.dataset.week = n;
+    if (current) cell.classList.add('current');
+    else if (future) cell.classList.add('future');
+    else if (activity) cell.classList.add('studied');
+    if (n === selectedWeek) cell.classList.add('selected');
+    cell.textContent = n;
+    cell.title = weekTooltip(n);
+    cell.addEventListener('click', () => selectWeek(n));
+    strip.appendChild(cell);
+  }
+
+  const anchor = strip.querySelector('.current') || strip.querySelector('.selected');
+  if (recenter && anchor) {
+    strip.scrollLeft = anchor.offsetLeft - strip.clientWidth / 2;
+  }
+}
+
+function renderPlanList() {
+  const list = document.getElementById('planList');
+  list.innerHTML = '';
+  let n = 0;
+
+  CURRICULUM.forEach((unit, unitIndex) => {
+    const block = document.createElement('div');
+    block.className = 'plan-unit';
+    block.innerHTML = `<div class="plan-unit-label">Unit ${unitIndex + 1} · ${escapeHtml(unit.unit)}</div>`;
+
+    unit.weeks.forEach(week => {
+      n += 1;
+      const weekNumber = n;
+      const { current, activity } = weekState(weekNumber);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'plan-week';
+      row.dataset.week = weekNumber;
+      if (current) row.classList.add('current');
+      if (activity) row.classList.add('studied');
+      if (weekNumber === selectedWeek) row.classList.add('selected');
+      row.title = weekTooltip(weekNumber);
+      row.innerHTML = `
+        <span class="plan-week-num">${String(weekNumber).padStart(2, '0')}</span>
+        <span class="plan-week-title">${escapeHtml(week.title)}</span>
+      `;
+      row.addEventListener('click', () => selectWeek(weekNumber));
+      block.appendChild(row);
+    });
+
+    list.appendChild(block);
   });
 }
 
-function formatDay(value) {
-  const [y, m, d] = dayString(value).split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function markSelectedWeek() {
+  document.querySelectorAll('.week-num, .plan-week').forEach(el => {
+    el.classList.toggle('selected', Number(el.dataset.week) === selectedWeek);
+  });
 }
 
-async function loadWeekEntries() {
+function selectWeek(n) {
+  selectedWeek = n;
+  markSelectedWeek();
+  loadWeekDetail();
+  document.getElementById('this-week').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function loadWeekDetail() {
+  const week = selectedWeek;
   try {
-    const response = await fetch(`${API_BASE}/weeks/${selectedWeek}/entries`);
-    renderWeekEntries(await response.json());
+    const response = await fetch(`${API_BASE}/weeks/${week}/entries`);
+    const data = await response.json();
+    if (week === selectedWeek) renderWeekDetail(data);
   } catch (err) {
-    console.error('Error loading week entries:', err);
+    console.error('Error loading week:', err);
   }
 }
 
-function renderWeekEntries(data) {
-  const content = document.getElementById('entriesContent');
+function renderWeekDetail(data) {
+  const n = data.week;
+  const plan = PLAN_WEEKS[n - 1];
   const minutes = data.entries.reduce((sum, e) => sum + e.minutes, 0);
   const count = data.entries.length;
 
-  content.innerHTML = `
-    <div class="week-view-header">
-      <div>
-        <div class="week-view-title">Week ${data.week}</div>
-        <div class="week-view-meta">${formatDay(data.start_date)} – ${formatDay(data.end_date)} · ${minutes} min · ${count} ${count === 1 ? 'entry' : 'entries'}</div>
+  let status = '';
+  if (n === weekInfo.current_week) status = ' · This week';
+  else if (weekInfo.current_week === 0 && n === 1) status = ` · Starts ${formatDay(data.start_date)}`;
+
+  const detail = document.getElementById('weekDetail');
+  detail.innerHTML = `
+    <div class="week-detail-nav">
+      <div class="week-detail-meta">Week ${n} of ${weekInfo.total_weeks} · Unit ${plan.unitIndex + 1}, ${escapeHtml(plan.unit)}${status}</div>
+      <div class="week-step">
+        <button type="button" data-step="-1" ${n <= 1 ? 'disabled' : ''}>Previous</button>
+        <button type="button" data-step="1" ${n >= weekInfo.total_weeks ? 'disabled' : ''}>Next</button>
       </div>
-      <button class="week-view-clear" onclick="clearWeek()">Clear</button>
     </div>
+    <h2 class="week-detail-title">${escapeHtml(plan.title)}</h2>
+    <div class="week-detail-dates">${formatDay(data.start_date)} – ${formatDay(data.end_date)} · ${minutes} min · ${entryCount(count)}</div>
+    <p class="week-detail-focus">${escapeHtml(plan.focus)}</p>
+    <div class="week-detail-subhead">Key concepts</div>
+    <ul class="concept-list">${plan.concepts.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+    <div class="week-detail-subhead">Logged this week</div>
   `;
 
+  detail.querySelectorAll('[data-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedWeek = n + Number(button.dataset.step);
+      markSelectedWeek();
+      loadWeekDetail();
+    });
+  });
+
   if (count === 0) {
-    content.insertAdjacentHTML('beforeend', '<div class="placeholder">No study logged this week</div>');
+    detail.insertAdjacentHTML('beforeend',
+      '<div class="placeholder">Nothing logged yet. Pick a topic in the <a href="#log">Log</a> to add an entry.</div>');
     return;
   }
   const list = document.createElement('div');
   data.entries.forEach(entry => list.appendChild(buildEntryItem(entry, true)));
-  content.appendChild(list);
+  detail.appendChild(list);
 }
 
-function refreshEntries() {
-  if (selectedWeek) loadWeekEntries();
-  else loadEntries();
+async function changePlanStart(event) {
+  const plan_start = event.target.value;
+  if (!plan_start) return;
+  try {
+    const response = await fetch(`${API_BASE}/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan_start })
+    });
+    if (!response.ok) {
+      alert((await response.json()).error);
+      return;
+    }
+    selectedWeek = null;
+    loadWeeks();
+  } catch (err) {
+    console.error('Error saving plan start:', err);
+  }
 }
 
-// Load images for an entry
-async function loadImages(entryId) {
+// Images
+async function loadImages(entryId, container) {
   try {
     const response = await fetch(`${API_BASE}/images/entry/${entryId}`);
     const images = await response.json();
-    const container = document.getElementById(`images-${entryId}`);
 
     if (images.length > 0) {
       container.innerHTML = images.map(img => `
         <div class="image-thumbnail">
-          <img src="/api/images/${img.id}" alt="${img.filename}" />
+          <img src="/api/images/${img.id}" alt="${escapeHtml(img.filename)}" />
           <button class="image-delete" onclick="deleteImage(${img.id}, event)">×</button>
         </div>
       `).join('');
@@ -345,7 +449,6 @@ async function loadImages(entryId) {
   }
 }
 
-// Upload image
 async function uploadImage(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -372,23 +475,22 @@ async function uploadImage(event) {
   }
 }
 
-// Delete image
 async function deleteImage(imageId, event) {
   event.stopPropagation();
   if (!confirm('Delete this image?')) return;
 
   try {
     await fetch(`${API_BASE}/images/${imageId}`, { method: 'DELETE' });
-    refreshEntries();
+    loadEntries();
+    loadWeekDetail();
   } catch (err) {
     console.error('Error deleting image:', err);
   }
 }
 
-// Submit entry
+// Entry changes refresh the topic list, stats, strip, plan and week detail
 async function submitEntry(event) {
   event.preventDefault();
-
   if (!selectedTopic) return;
 
   const entry = {
@@ -419,13 +521,12 @@ async function submitEntry(event) {
   }
 }
 
-// Delete entry
 async function deleteEntry(entryId) {
   if (!confirm('Delete this entry?')) return;
 
   try {
     await fetch(`${API_BASE}/entries/${entryId}`, { method: 'DELETE' });
-    refreshEntries();
+    loadEntries();
     loadProgress();
     loadTopics();
   } catch (err) {
@@ -433,7 +534,7 @@ async function deleteEntry(entryId) {
   }
 }
 
-// Load progress stats
+// Progress
 async function loadProgress() {
   try {
     const response = await fetch(`${API_BASE}/progress`);
@@ -452,48 +553,9 @@ async function loadProgress() {
   loadWeeks();
 }
 
-async function loadWeeks() {
-  try {
-    const response = await fetch(`${API_BASE}/weeks`);
-    const data = await response.json();
-    const byWeek = new Map(data.weeks.map(w => [w.week, w]));
-    const strip = document.getElementById('weekStrip');
-    const firstRender = strip.childElementCount === 0;
-    strip.innerHTML = '';
-
-    for (let n = 1; n <= data.total_weeks; n++) {
-      const cell = document.createElement('button');
-      const activity = byWeek.get(n);
-      cell.type = 'button';
-      cell.className = 'week-num';
-      cell.dataset.week = n;
-      if (n === data.current_week) cell.classList.add('current');
-      else if (n > data.current_week) cell.classList.add('future');
-      else if (activity) cell.classList.add('studied');
-      cell.disabled = n > data.current_week;
-      cell.textContent = n;
-      cell.title = activity
-        ? `Week ${n} · ${activity.minutes} min · ${activity.entries} ${activity.entries === 1 ? 'entry' : 'entries'}`
-        : `Week ${n} · no study logged`;
-      cell.addEventListener('click', () => selectWeek(n));
-      strip.appendChild(cell);
-    }
-    markSelectedWeek();
-
-    const current = strip.querySelector('.current');
-    if (firstRender && current) {
-      strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2;
-    }
-  } catch (err) {
-    console.error('Error loading weeks:', err);
-  }
-}
-
-// Render 14-day chart
 function renderChart(data) {
   const chart = document.getElementById('chart');
   chart.innerHTML = '';
-
   if (!data || data.length === 0) return;
 
   const maxMinutes = Math.max(...data.map(d => Number(d.minutes)), 1);
@@ -501,14 +563,12 @@ function renderChart(data) {
   data.forEach(day => {
     const bar = document.createElement('div');
     bar.className = 'chart-bar';
-    const height = (Number(day.minutes) / maxMinutes) * 100;
-    bar.style.height = height + '%';
+    bar.style.height = (Number(day.minutes) / maxMinutes) * 100 + '%';
     bar.title = `${dayString(day.date)}: ${day.minutes} min`;
     chart.appendChild(bar);
   });
 }
 
-// Utility function
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;

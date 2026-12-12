@@ -4,6 +4,7 @@ Learning tracker for neuroscience. Node.js, Express, PostgreSQL.
 
 ## Features
 
+- **52-week study plan**: Eight units from foundations to cognition and disease, each week with a focus and key concepts. Weeks count from a plan start date you can change; the strip at the top marks the current week and weeks you studied
 - **Topics**: Create and organize neuroscience topics (e.g., Hippocampus, Action Potentials)
 - **Entries**: Log dated entries of different types: notes, study sessions, quizzes, papers, lectures
 - **Images**: Attach PNG, JPEG, GIF, or WebP images (up to 10 MB) to entries or store independently
