@@ -222,6 +222,29 @@ app.delete('/api/images/:id', async (req, res) => {
   }
 });
 
+// WEEKS OF THE CURRENT ISO YEAR
+app.get('/api/weeks', async (req, res) => {
+  try {
+    const meta = await pool.query(`
+      SELECT EXTRACT(WEEK FROM CURRENT_DATE)::int AS current_week,
+             EXTRACT(ISOYEAR FROM CURRENT_DATE)::int AS year,
+             EXTRACT(WEEK FROM make_date(EXTRACT(ISOYEAR FROM CURRENT_DATE)::int, 12, 28))::int AS total_weeks
+    `);
+    const activity = await pool.query(`
+      SELECT EXTRACT(WEEK FROM date)::int AS week,
+             SUM(minutes)::int AS minutes,
+             COUNT(*)::int AS entries
+      FROM entries
+      WHERE EXTRACT(ISOYEAR FROM date) = EXTRACT(ISOYEAR FROM CURRENT_DATE)
+      GROUP BY 1
+    `);
+    res.json({ ...meta.rows[0], weeks: activity.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // PROGRESS STATS
 app.get('/api/progress', async (req, res) => {
   try {

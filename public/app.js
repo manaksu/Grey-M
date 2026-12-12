@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadTopics();
   loadProgress();
+  loadWeeks();
   document.getElementById('addTopicBtn').addEventListener('click', addTopic);
   document.getElementById('newTopicInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addTopic();
@@ -366,6 +367,35 @@ async function loadProgress() {
     renderChart(data.chart_data);
   } catch (err) {
     console.error('Error loading progress:', err);
+  }
+  loadWeeks();
+}
+
+async function loadWeeks() {
+  try {
+    const response = await fetch(`${API_BASE}/weeks`);
+    const data = await response.json();
+    const byWeek = new Map(data.weeks.map(w => [w.week, w]));
+    const strip = document.getElementById('weekStrip');
+    strip.innerHTML = '';
+
+    for (let n = 1; n <= data.total_weeks; n++) {
+      const cell = document.createElement('span');
+      const activity = byWeek.get(n);
+      cell.className = 'week-num';
+      if (n === data.current_week) cell.classList.add('current');
+      else if (n > data.current_week) cell.classList.add('future');
+      else if (activity) cell.classList.add('studied');
+      cell.textContent = n;
+      cell.title = activity
+        ? `Week ${n} · ${activity.minutes} min · ${activity.entries} ${activity.entries === 1 ? 'entry' : 'entries'}`
+        : `Week ${n} · no study logged`;
+      strip.appendChild(cell);
+    }
+
+    strip.querySelector('.current')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  } catch (err) {
+    console.error('Error loading weeks:', err);
   }
 }
 

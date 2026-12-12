@@ -17,6 +17,54 @@ a {
   text-decoration: none;
 }
 
+/* Week Strip */
+.week-strip {
+  background: #141414;
+  height: 68px;
+  display: flex;
+  align-items: stretch;
+  justify-content: safe center;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.week-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.week-num {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #6a6a6a;
+  min-width: 25px;
+  padding: 0 1px 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.week-num.studied {
+  color: #c8c8c8;
+}
+
+.week-num.future {
+  color: #3a3a3a;
+}
+
+.week-num.current {
+  background: #f2f2f2;
+  color: #141414;
+  font-size: 18px;
+  margin-top: 10px;
+  min-width: 32px;
+  padding-bottom: 16px;
+  box-shadow: 0 -6px 10px rgba(255, 255, 255, 0.08);
+}
+
 .container {
   max-width: 820px;
   margin: 0 auto;
