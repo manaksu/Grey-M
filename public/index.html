@@ -9,48 +9,44 @@
 <body>
   <div class="container">
     <header>
-      <h1>🧠 Neuro Tracker</h1>
-      <p>Track your neuroscience learning journey</p>
+      <h1>Neuro Tracker</h1>
     </header>
 
     <div class="layout">
-      <!-- Progress Panel -->
       <aside class="progress-panel">
-        <h2>Progress</h2>
+        <div class="panel-header">Progress</div>
         <div class="stat">
-          <div class="stat-value" id="totalMinutes">0</div>
           <div class="stat-label">Total Minutes</div>
+          <div class="stat-value" id="totalMinutes">0</div>
         </div>
         <div class="stat">
-          <div class="stat-value" id="entryCount">0</div>
           <div class="stat-label">Entries</div>
+          <div class="stat-value" id="entryCount">0</div>
         </div>
         <div class="stat">
+          <div class="stat-label">Streak</div>
           <div class="stat-value" id="streak">0</div>
-          <div class="stat-label">Day Streak</div>
         </div>
         <div class="chart-container">
-          <h3>14-Day Chart</h3>
+          <div class="chart-header">14-Day</div>
           <div id="chart" class="chart"></div>
         </div>
       </aside>
 
       <main>
-        <!-- Topics Section -->
         <section class="topics-section">
-          <h2>Topics</h2>
+          <div class="section-header">Topics</div>
           <div class="add-topic">
-            <input type="text" id="newTopicInput" placeholder="Add a new topic..." />
-            <button id="addTopicBtn">Add Topic</button>
+            <input type="text" id="newTopicInput" placeholder="New topic" />
+            <button id="addTopicBtn">Add</button>
           </div>
           <div id="topicsList" class="topics-list"></div>
         </section>
 
-        <!-- Entries Section -->
         <section class="entries-section">
-          <h2>Entries</h2>
+          <div class="section-header">Entries</div>
           <div id="entriesContent" class="entries-content">
-            <p class="placeholder">Select a topic to view or add entries</p>
+            <div class="placeholder">Select topic</div>
           </div>
         </section>
       </main>

@@ -171,7 +171,7 @@ function renderEntries() {
         </div>
       </form>
       <div class="file-upload" onclick="document.getElementById('fileInput').click()">
-        📸 Click to upload image (PNG, JPEG, GIF, WebP • max 10 MB)
+        Upload image (PNG, JPEG, GIF, WebP • max 10 MB)
         <input type="file" id="fileInput" class="file-input" accept=".png,.jpg,.jpeg,.gif,.webp" />
       </div>
     </div>
@@ -190,12 +190,12 @@ function renderEntries() {
           <span class="entry-type">${entry.type}</span>
         </div>
         <div class="entry-meta">
-          <span>📅 ${entry.date}</span>
-          <span>⏱️ ${entry.minutes} min</span>
-          <span>⭐ ${entry.confidence}/5</span>
+          <span>${entry.date}</span>
+          <span>${entry.minutes} min</span>
+          <span>${entry.confidence}/5</span>
         </div>
         <div class="entry-body">${escapeHtml(entry.body)}</div>
-        ${entry.source_link ? `<a class="entry-source" href="${entry.source_link}" target="_blank">🔗 ${entry.source_link}</a>` : ''}
+        ${entry.source_link ? `<a class="entry-source" href="${entry.source_link}" target="_blank">${entry.source_link}</a>` : ''}
         <div id="images-${entry.id}" class="images-list"></div>
         <div class="entry-actions">
           <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
