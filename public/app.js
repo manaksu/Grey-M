@@ -6,6 +6,10 @@ const API_BASE = '/api';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('startTrackingBtn').addEventListener('click', showApp);
+  document.getElementById('backBtn').addEventListener('click', showInfo);
+  document.querySelector('header h1').addEventListener('click', showInfo);
+
   loadTopics();
   loadProgress();
   document.getElementById('addTopicBtn').addEventListener('click', addTopic);
@@ -13,6 +17,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Enter') addTopic();
   });
 });
+
+function showInfo() {
+  document.getElementById('infoView').style.display = 'block';
+  document.getElementById('appView').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('infoView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+}
 
 // Load all topics
 async function loadTopics() {

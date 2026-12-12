@@ -12,44 +12,93 @@
       <h1>Neuro Tracker</h1>
     </header>
 
-    <div class="layout">
-      <aside class="progress-panel">
-        <div class="panel-header">Progress</div>
-        <div class="stat">
-          <div class="stat-label">Total Minutes</div>
-          <div class="stat-value" id="totalMinutes">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Entries</div>
-          <div class="stat-value" id="entryCount">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Streak</div>
-          <div class="stat-value" id="streak">0</div>
-        </div>
-        <div class="chart-container">
-          <div class="chart-header">14-Day</div>
-          <div id="chart" class="chart"></div>
-        </div>
-      </aside>
+    <div id="infoView" class="info-view">
+      <section class="info-section">
+        <div class="section-header">Neuroscience</div>
+        <p>The scientific study of the nervous system, encompassing the brain, spinal cord, and peripheral nerves. Neuroscience examines the structure and function of neurons, neural circuits, and their roles in behavior, cognition, and sensation.</p>
+      </section>
 
-      <main>
-        <section class="topics-section">
-          <div class="section-header">Topics</div>
-          <div class="add-topic">
-            <input type="text" id="newTopicInput" placeholder="New topic" />
-            <button id="addTopicBtn">Add</button>
-          </div>
-          <div id="topicsList" class="topics-list"></div>
-        </section>
+      <section class="neuron-graphic">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cell body -->
+          <circle cx="200" cy="150" r="30" fill="none" stroke="#1a1a1a" stroke-width="2"/>
 
-        <section class="entries-section">
-          <div class="section-header">Entries</div>
-          <div id="entriesContent" class="entries-content">
-            <div class="placeholder">Select topic</div>
+          <!-- Nucleus -->
+          <circle cx="200" cy="150" r="12" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+
+          <!-- Dendrites -->
+          <path d="M 170 130 Q 140 100 120 80" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 170 130 Q 130 110 100 90" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 170 150 Q 130 150 90 150" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 170 170 Q 130 190 100 210" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+          <path d="M 230 130 Q 260 100 280 80" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 230 130 Q 270 110 300 90" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 230 150 Q 270 150 310 150" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 230 170 Q 270 190 300 210" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+          <!-- Axon -->
+          <path d="M 200 180 Q 200 220 200 280" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="200" cy="285" r="4" fill="#1a1a1a"/>
+        </svg>
+      </section>
+
+      <section class="info-section">
+        <div class="section-header">History</div>
+        <p>Early observations of the brain date to ancient Egypt and Greece. Modern neuroscience emerged in the 19th century with the development of the microscope. Santiago Ramón y Cajal's landmark studies revealed that the nervous system consists of discrete cells—neurons—rather than a continuous network. His work established the neuron doctrine and earned him the Nobel Prize in 1906.</p>
+      </section>
+
+      <section class="info-section">
+        <div class="section-header">Santiago Ramón y Cajal (1852–1934)</div>
+        <p>Spanish physician and anatomist, widely regarded as the father of modern neuroscience. Using silver staining techniques, Cajal mapped individual neurons and their connections, revolutionizing our understanding of the nervous system. His drawings and meticulous observations remain foundational to neuroscience today. His work demonstrated that the brain is composed of individual cellular units and established principles of neural organization that guide research to this day.</p>
+      </section>
+
+      <div class="info-footer">
+        <button id="startTrackingBtn" class="primary-btn">Start Tracking</button>
+      </div>
+    </div>
+
+    <div id="appView" class="app-view" style="display: none;">
+      <div class="layout">
+        <aside class="progress-panel">
+          <div class="panel-header">Progress</div>
+          <div class="stat">
+            <div class="stat-label">Total Minutes</div>
+            <div class="stat-value" id="totalMinutes">0</div>
           </div>
-        </section>
-      </main>
+          <div class="stat">
+            <div class="stat-label">Entries</div>
+            <div class="stat-value" id="entryCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value" id="streak">0</div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-header">14-Day</div>
+            <div id="chart" class="chart"></div>
+          </div>
+          <button id="backBtn" class="back-btn">Back</button>
+        </aside>
+
+        <main>
+          <section class="topics-section">
+            <div class="section-header">Topics</div>
+            <div class="add-topic">
+              <input type="text" id="newTopicInput" placeholder="New topic" />
+              <button id="addTopicBtn">Add</button>
+            </div>
+            <div id="topicsList" class="topics-list"></div>
+          </section>
+
+          <section class="entries-section">
+            <div class="section-header">Entries</div>
+            <div id="entriesContent" class="entries-content">
+              <div class="placeholder">Select topic</div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   </div>
 
