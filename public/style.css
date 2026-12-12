@@ -552,6 +552,43 @@ section {
   width: 100%;
 }
 
+/* Brain Structures */
+.brain-structures {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.structure-group {
+  border-left: 2px solid #333;
+  padding-left: 16px;
+}
+
+.group-title {
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.structure-list {
+  list-style: none;
+}
+
+.structure-list li {
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.structure-name {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .layout {
