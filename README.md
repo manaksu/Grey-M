@@ -1,6 +1,6 @@
 # Neuro Tracker
 
-A personal learning tracker for neuroscience students to log study sessions, notes, quizzes, and research. Built with Node.js, Express, and PostgreSQL.
+Learning tracker for neuroscience. Node.js, Express, PostgreSQL.
 
 ## Features
 
@@ -157,12 +157,12 @@ SELECT COUNT(*) as total_images,
 FROM images;
 ```
 
-## Design Choices
+## Implementation
 
-- **Database Storage**: Images stored as `BYTEA` in PostgreSQL for unified backups and simpler deployment
+- **Database Storage**: Images stored as `BYTEA` in PostgreSQL for unified backups
 - **Cascade Behavior**: Deleting a topic cascades to entries, but images attached to deleted entries are retained with `entry_id` set to NULL
-- **No Auth**: This tracker is designed for personal, local use. Do not expose port 3000 to untrusted networks without adding authentication
-- **Vanilla Frontend**: No framework or build step; plain HTML, CSS, and JavaScript for simplicity
+- **No Auth**: Personal, local use only. Do not expose port 3000 to untrusted networks without authentication
+- **Frontend**: Vanilla JavaScript, no build step
 
 ## Future Enhancements
 
