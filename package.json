@@ -1,7 +1,7 @@
 {
-  "name": "neuro-tracker",
+  "name": "grey-m",
   "version": "1.0.0",
-  "description": "A learning tracker for neuroscience with Postgres backend",
+  "description": "Grey-M: a year of neuroscience, one week at a time",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

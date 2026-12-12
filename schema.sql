@@ -1,4 +1,4 @@
--- Neuro Tracker Schema
+-- Grey-M schema
 
 CREATE TABLE IF NOT EXISTS topics (
   id SERIAL PRIMARY KEY,

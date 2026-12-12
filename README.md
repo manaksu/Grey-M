@@ -1,4 +1,4 @@
-# Neuro Tracker
+# Grey-M
 
 Learning tracker for neuroscience. Node.js, Express, PostgreSQL.
 
@@ -19,7 +19,7 @@ Learning tracker for neuroscience. Node.js, Express, PostgreSQL.
 Requires Docker with Compose. Runs the app and Postgres 16 together and restarts them with Docker.
 
 ```bash
-cd neuro-tracker
+cd Grey-M
 docker compose up -d --build
 ```
 
