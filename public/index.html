@@ -3,164 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>52 Weeks of Neuroscience</title>
+  <title>Neuro Tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="infoView" class="info-view">
-    <header class="main-header">
-      <h1><a href="#" onclick="location.reload(); return false;">52 Weeks of Neuroscience</a></h1>
-      <p class="tagline">A structured study of brain, mind, and consciousness</p>
-    </header>
+    <div class="container">
+      <header class="page-header">
+        <h1>Neuro Tracker</h1>
+        <p>Learn neuroscience. Track your progress.</p>
+      </header>
 
-    <nav class="week-nav">
-      <div class="nav-label">Week</div>
-      <div class="nav-buttons">
-        <button class="week-btn active" data-week="0">01</button>
-        <button class="week-btn" data-week="1">02</button>
-        <button class="week-btn" data-week="2">03</button>
-        <button class="week-btn" data-week="3">04</button>
-        <button class="week-btn" data-week="4">05</button>
-      </div>
-    </nav>
+      <section class="overview">
+        <h2>Neuroscience</h2>
+        <p>The scientific study of the nervous system. How brains work. How 86 billion neurons generate thought, memory, emotion, consciousness.</p>
+        <blockquote>"The brain is both the glory and the mystery of the world."</blockquote>
+        <p class="quote-credit">— Santiago Ramón y Cajal</p>
+      </section>
 
-    <div id="weekContent" class="week-content">
-      <!-- Week 1 -->
-      <div class="week-section active" data-week="0">
-        <div class="week-header">
-          <h2>Week 1</h2>
-          <span class="week-title">What is Neuroscience?</span>
-        </div>
-        <div class="week-body">
-          <p>The scientific study of the nervous system. How brains work. How 86 billion neurons generate thought, memory, emotion, and consciousness.</p>
-          <p>Neuroscience asks fundamental questions: How do neurons communicate? How is information encoded? How does biology become mind?</p>
-          <blockquote>"The brain is both the glory and the mystery of the world."</blockquote>
-          <p class="credit">— Santiago Ramón y Cajal</p>
-        </div>
-      </div>
+      <section class="neuron-section">
+        <svg viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg" class="neuron-diagram">
+          <circle cx="250" cy="250" r="45" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+          <circle cx="250" cy="250" r="20" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+          <path d="M 220 215 Q 180 160 150 110" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 220 215 Q 160 170 120 130" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 250 205 Q 250 150 250 90" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 280 215 Q 320 160 350 110" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 250 295 L 250 330" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 250 330 Q 260 400 280 480" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M 280 480 L 240 520" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M 280 480 L 280 530" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M 280 480 L 320 520" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle cx="240" cy="520" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+          <circle cx="280" cy="530" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+          <circle cx="320" cy="520" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+        </svg>
+      </section>
 
-      <!-- Week 2 -->
-      <div class="week-section" data-week="1">
-        <div class="week-header">
-          <h2>Week 2</h2>
-          <span class="week-title">The Neuron</span>
-        </div>
-        <div class="neuron-graphic-week">
-          <svg viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="250" cy="250" r="45" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
-            <circle cx="250" cy="250" r="20" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-            <path d="M 220 215 Q 180 160 150 110" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M 220 215 Q 160 170 120 130" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M 250 205 Q 250 150 250 90" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M 280 215 Q 320 160 350 110" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M 250 295 L 250 330" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M 250 330 Q 260 400 280 480" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <path d="M 280 480 L 240 520" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <path d="M 280 480 L 280 530" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <path d="M 280 480 L 320 520" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <circle cx="240" cy="520" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-            <circle cx="280" cy="530" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-            <circle cx="320" cy="520" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <div class="week-body">
-          <p>The neuron is the fundamental unit of the nervous system. Each neuron is a single cell composed of a soma (cell body), dendrites (input), and an axon (output).</p>
-          <p>Neurons communicate through synapses—connections where one neuron's axon terminal meets another neuron's dendrite. At the synapse, electrical signals become chemical signals become electrical signals again.</p>
-          <blockquote>"Every man can, if he so desires, become the sculptor of his own brain."</blockquote>
-          <p class="credit">— Santiago Ramón y Cajal</p>
-        </div>
-      </div>
+      <section class="about-cajal">
+        <h2>Santiago Ramón y Cajal (1852–1934)</h2>
+        <p>Spanish physician, anatomist, and artist. Nobel Prize in Physiology or Medicine, 1906. Father of modern neuroscience.</p>
+        <p>Using Camillo Golgi's silver staining technique, Cajal made thousands of drawings of neurons across the brain. Each drawing was an act of observation—patient, precise, artistic. He revealed what the microscope saw and what the eye could understand: individual cells, distinct and separate, connected but autonomous.</p>
+        <p>His meticulous observation method endures: careful looking, precise drawing, patient documentation. These principles guide neuroscience research today.</p>
+      </section>
 
-      <!-- Week 3 -->
-      <div class="week-section" data-week="2">
-        <div class="week-header">
-          <h2>Week 3</h2>
-          <span class="week-title">Santiago Ramón y Cajal</span>
-        </div>
-        <div class="week-body">
-          <p><strong>Spanish physician, anatomist, and artist (1852–1934)</strong></p>
-          <p>Nobel Prize in Physiology or Medicine, 1906. The father of modern neuroscience.</p>
-          <p>Using Camillo Golgi's silver staining technique, Cajal made thousands of drawings of neurons across the brain. Each drawing was an act of observation—patient, precise, artistic. He revealed what the microscope saw and what the eye could understand.</p>
-          <p>His meticulous observation method endures: careful looking, precise drawing, patient documentation. These principles guide neuroscience research today.</p>
-        </div>
-      </div>
+      <section class="brain-structures">
+        <h2>Brain Structures Reference</h2>
 
-      <!-- Week 4 -->
-      <div class="week-section" data-week="3">
-        <div class="week-header">
-          <h2>Week 4</h2>
-          <span class="week-title">Brain Structures I: Cerebrum</span>
+        <div class="structure-group">
+          <h3>Cerebrum</h3>
+          <ul>
+            <li><strong>Cerebral Cortex</strong> — Conscious thought, decision-making, language, motor control</li>
+            <li><strong>Frontal Lobe</strong> — Executive function, planning, voluntary movement, personality</li>
+            <li><strong>Parietal Lobe</strong> — Sensory processing, spatial awareness, touch, temperature, pain</li>
+            <li><strong>Temporal Lobe</strong> — Memory, auditory processing, emotion, language comprehension</li>
+            <li><strong>Occipital Lobe</strong> — Visual processing and perception</li>
+            <li><strong>Corpus Callosum</strong> — Communication between left and right hemispheres</li>
+          </ul>
         </div>
-        <div class="week-body">
-          <div class="structure-grid">
-            <div class="structure-item">
-              <div class="structure-title">Cerebral Cortex</div>
-              <p>Conscious thought, decision-making, language, motor control</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Frontal Lobe</div>
-              <p>Executive function, planning, voluntary movement, personality</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Parietal Lobe</div>
-              <p>Sensory processing, spatial awareness, touch, pain</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Temporal Lobe</div>
-              <p>Memory, auditory processing, emotion, language</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Occipital Lobe</div>
-              <p>Visual processing and perception</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Corpus Callosum</div>
-              <p>Communication between hemispheres</p>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Week 5 -->
-      <div class="week-section" data-week="4">
-        <div class="week-header">
-          <h2>Week 5</h2>
-          <span class="week-title">Brain Structures II: Limbic & Brainstem</span>
+        <div class="structure-group">
+          <h3>Limbic System</h3>
+          <ul>
+            <li><strong>Hippocampus</strong> — Memory formation and consolidation</li>
+            <li><strong>Amygdala</strong> — Emotion processing, fear response, memory modulation</li>
+            <li><strong>Thalamus</strong> — Sensory relay station, processes and routes sensory information</li>
+            <li><strong>Hypothalamus</strong> — Homeostasis, temperature, hunger, hormone regulation</li>
+            <li><strong>Pituitary Gland</strong> — Master endocrine gland, hormone secretion</li>
+          </ul>
         </div>
-        <div class="week-body">
-          <div class="structure-grid">
-            <div class="structure-item">
-              <div class="structure-title">Hippocampus</div>
-              <p>Memory formation and consolidation</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Amygdala</div>
-              <p>Emotion processing, fear response</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Thalamus</div>
-              <p>Sensory relay station</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Hypothalamus</div>
-              <p>Homeostasis, temperature, hunger</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Cerebellum</div>
-              <p>Balance, coordination, motor refinement</p>
-            </div>
-            <div class="structure-item">
-              <div class="structure-title">Medulla Oblongata</div>
-              <p>Vital functions: heart rate, respiration</p>
-            </div>
-          </div>
+
+        <div class="structure-group">
+          <h3>Motor & Coordination</h3>
+          <ul>
+            <li><strong>Cerebellum</strong> — Balance, coordination, motor refinement</li>
+            <li><strong>Basal Ganglia</strong> — Motor planning, habit formation, motor coordination</li>
+          </ul>
         </div>
+
+        <div class="structure-group">
+          <h3>Brainstem</h3>
+          <ul>
+            <li><strong>Midbrain</strong> — Visual and auditory processing, motor control</li>
+            <li><strong>Pons</strong> — Bridge between brain and spinal cord, respiration</li>
+            <li><strong>Medulla Oblongata</strong> — Vital functions: heart rate, respiration, blood pressure</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="cta-section">
+        <button id="startBtn" class="cta-button">Begin Learning</button>
       </div>
     </div>
-
-    <footer class="info-footer">
-      <button id="startTrackingBtn" class="primary-btn">Begin Tracking Your Learning</button>
-    </footer>
   </div>
 
   <div id="appView" class="app-view" style="display: none;">
@@ -176,6 +110,10 @@
           <div class="stat-value" id="entryCount">0</div>
         </div>
         <div class="stat">
+          <div class="stat-label">Comprehension</div>
+          <div class="stat-value" id="comprehension">0</div>
+        </div>
+        <div class="stat">
           <div class="stat-label">Streak</div>
           <div class="stat-value" id="streak">0</div>
         </div>
@@ -183,7 +121,7 @@
           <div class="chart-header">14-Day</div>
           <div id="chart" class="chart"></div>
         </div>
-        <button id="backBtn" class="back-btn">Back</button>
+        <button id="backBtn" class="back-btn">Back to Overview</button>
       </aside>
 
       <main>

@@ -19,9 +19,28 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static('public'));
 
+const SUGGESTED_TOPICS = [
+  'Neuron & Synapse',
+  'Action Potentials',
+  'Neurotransmitters',
+  'Sensory Systems',
+  'Motor Control',
+  'Memory & Learning',
+  'Hippocampus',
+  'Frontal Cortex',
+  'Emotion & Amygdala',
+  'Consciousness & Cognition'
+];
+
 const initializeSchema = async () => {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   await pool.query(schema);
+  const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM topics');
+  if (rows[0].n === 0) {
+    for (const name of [...SUGGESTED_TOPICS].reverse()) {
+      await pool.query('INSERT INTO topics (name) VALUES ($1) ON CONFLICT DO NOTHING', [name]);
+    }
+  }
   console.log('Schema initialized');
 };
 
@@ -206,34 +225,41 @@ app.delete('/api/images/:id', async (req, res) => {
 // PROGRESS STATS
 app.get('/api/progress', async (req, res) => {
   try {
-    const totalResult = await pool.query(
-      'SELECT COALESCE(SUM(minutes), 0) as total_minutes, COUNT(*) as entry_count FROM entries'
-    );
-    const { total_minutes, entry_count } = totalResult.rows[0];
-
-    const streakResult = await pool.query(`
-      WITH RECURSIVE date_series AS (
-        SELECT CURRENT_DATE - INTERVAL '1 day' * generate_series(0, 13) as study_date
-      )
-      SELECT COUNT(*) as streak
-      FROM date_series ds
-      WHERE EXISTS (SELECT 1 FROM entries WHERE date = ds.study_date)
-      ORDER BY ds.study_date DESC
-      LIMIT 1
+    const totalResult = await pool.query(`
+      SELECT COALESCE(SUM(minutes), 0)::int AS total_minutes,
+             COUNT(*)::int AS entry_count,
+             ROUND(AVG(confidence)::numeric, 2)::float AS avg_confidence
+      FROM entries
     `);
-    const streak = streakResult.rows[0]?.streak || 0;
+    const { total_minutes, entry_count, avg_confidence } = totalResult.rows[0];
+
+    const daysResult = await pool.query(
+      `SELECT DISTINCT date::text AS d FROM entries WHERE date <= CURRENT_DATE ORDER BY d DESC`
+    );
+    const studied = new Set(daysResult.rows.map(r => r.d));
+    const todayResult = await pool.query(`SELECT CURRENT_DATE::text AS today`);
+    const cursor = new Date(todayResult.rows[0].today + 'T00:00:00Z');
+    if (!studied.has(cursor.toISOString().slice(0, 10))) {
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
+    let streak = 0;
+    while (studied.has(cursor.toISOString().slice(0, 10))) {
+      streak++;
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
 
     const chartResult = await pool.query(`
-      SELECT date, COALESCE(SUM(minutes), 0) as minutes
-      FROM generate_series(CURRENT_DATE - INTERVAL '13 days', CURRENT_DATE, INTERVAL '1 day') as days(date)
-      LEFT JOIN entries ON entries.date = days.date
-      GROUP BY days.date
-      ORDER BY days.date
+      SELECT days.d::date::text AS date, COALESCE(SUM(e.minutes), 0)::int AS minutes
+      FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS days(d)
+      LEFT JOIN entries e ON e.date = days.d::date
+      GROUP BY days.d
+      ORDER BY days.d
     `);
 
     res.json({
       total_minutes,
       entry_count,
+      avg_confidence,
       streak,
       chart_data: chartResult.rows
     });
@@ -243,7 +269,7 @@ app.get('/api/progress', async (req, res) => {
   }
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 (async () => {
   try {

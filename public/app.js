@@ -6,21 +6,8 @@ const API_BASE = '/api';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-  // Week navigation
-  document.querySelectorAll('.week-btn').forEach(btn => {
-    btn.addEventListener('click', switchWeek);
-  });
-
-  document.getElementById('startTrackingBtn').addEventListener('click', showApp);
+  document.getElementById('startBtn').addEventListener('click', showApp);
   document.getElementById('backBtn').addEventListener('click', showInfo);
-
-  const headerLink = document.querySelector('.main-header h1 a');
-  if (headerLink) {
-    headerLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      showInfo();
-    });
-  }
 
   loadTopics();
   loadProgress();
@@ -30,26 +17,30 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-function switchWeek(e) {
-  const week = e.target.dataset.week;
-
-  // Update active section
-  document.querySelectorAll('.week-section').forEach(s => s.classList.remove('active'));
-  document.querySelector(`[data-week="${week}"].week-section`).classList.add('active');
-
-  // Update active button
-  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
-  e.target.classList.add('active');
-}
+const REVIEW_AFTER_DAYS = 7;
 
 function showInfo() {
   document.getElementById('infoView').style.display = 'block';
   document.getElementById('appView').style.display = 'none';
+  window.scrollTo(0, 0);
 }
 
 function showApp() {
   document.getElementById('infoView').style.display = 'none';
   document.getElementById('appView').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function dayString(value) {
+  return String(value).slice(0, 10);
+}
+
+function daysSince(value) {
+  const [y, m, d] = dayString(value).split('-').map(Number);
+  const then = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - then) / 86400000);
 }
 
 // Load all topics
@@ -83,7 +74,7 @@ function renderTopics() {
           <span>Minutes</span>
         </div>
         <div class="topic-stat">
-          <span class="topic-stat-value">${topic.avg_confidence.toFixed(1)}</span>
+          <span class="topic-stat-value">${Number(topic.avg_confidence).toFixed(1)}</span>
           <span>Avg Confidence</span>
         </div>
       </div>
@@ -221,19 +212,25 @@ function renderEntries() {
     const list = document.createElement('div');
     list.style.marginTop = '20px';
     entries.forEach(entry => {
+      const age = daysSince(entry.date);
+      const review = age > REVIEW_AFTER_DAYS
+        ? `<span class="entry-review">Review · ${age} days old</span>`
+        : '';
+      const safeLink = /^https?:\/\//i.test(entry.source_link || '') ? escapeHtml(entry.source_link) : '';
       const item = document.createElement('div');
       item.className = 'entry-item';
       item.innerHTML = `
         <div class="entry-header">
-          <span class="entry-type">${entry.type}</span>
+          <span class="entry-type">${escapeHtml(entry.type)}</span>
         </div>
         <div class="entry-meta">
-          <span>${entry.date}</span>
+          <span>${dayString(entry.date)}</span>
           <span>${entry.minutes} min</span>
           <span>${entry.confidence}/5</span>
+          ${review}
         </div>
         <div class="entry-body">${escapeHtml(entry.body)}</div>
-        ${entry.source_link ? `<a class="entry-source" href="${entry.source_link}" target="_blank">${entry.source_link}</a>` : ''}
+        ${safeLink ? `<a class="entry-source" href="${safeLink}" target="_blank" rel="noopener">${safeLink}</a>` : ''}
         <div id="images-${entry.id}" class="images-list"></div>
         <div class="entry-actions">
           <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
@@ -363,6 +360,8 @@ async function loadProgress() {
     document.getElementById('totalMinutes').textContent = data.total_minutes;
     document.getElementById('entryCount').textContent = data.entry_count;
     document.getElementById('streak').textContent = data.streak;
+    document.getElementById('comprehension').textContent =
+      data.avg_confidence ? `${Number(data.avg_confidence).toFixed(1)}/5` : '–';
 
     renderChart(data.chart_data);
   } catch (err) {
@@ -377,14 +376,14 @@ function renderChart(data) {
 
   if (!data || data.length === 0) return;
 
-  const maxMinutes = Math.max(...data.map(d => d.minutes), 1);
+  const maxMinutes = Math.max(...data.map(d => Number(d.minutes)), 1);
 
-  data.forEach((day, idx) => {
+  data.forEach(day => {
     const bar = document.createElement('div');
     bar.className = 'chart-bar';
-    const height = (day.minutes / maxMinutes) * 100;
+    const height = (Number(day.minutes) / maxMinutes) * 100;
     bar.style.height = height + '%';
-    bar.title = `${day.date}: ${day.minutes} min`;
+    bar.title = `${dayString(day.date)}: ${day.minutes} min`;
     chart.appendChild(bar);
   });
 }
