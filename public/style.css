@@ -219,15 +219,23 @@ blockquote {
 
 /* Neuron Diagram */
 .neuron-section {
-  display: flex;
-  justify-content: center;
-  margin: 50px 0;
+  margin: 50px auto;
+  max-width: 367px;
+  text-align: center;
 }
 
-.neuron-diagram {
+.neuron-section img {
+  display: block;
   width: 100%;
-  max-width: 300px;
   height: auto;
+}
+
+.neuron-section figcaption {
+  margin-top: 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #666;
 }
 
 /* Brain Structures */
