@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neuro Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧠 Neuro Tracker</h1>
+      <p>Track your neuroscience learning journey</p>
+    </header>
+
+    <div class="layout">
+      <!-- Progress Panel -->
+      <aside class="progress-panel">
+        <h2>Progress</h2>
+        <div class="stat">
+          <div class="stat-value" id="totalMinutes">0</div>
+          <div class="stat-label">Total Minutes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="entryCount">0</div>
+          <div class="stat-label">Entries</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="chart-container">
+          <h3>14-Day Chart</h3>
+          <div id="chart" class="chart"></div>
+        </div>
+      </aside>
+
+      <main>
+        <!-- Topics Section -->
+        <section class="topics-section">
+          <h2>Topics</h2>
+          <div class="add-topic">
+            <input type="text" id="newTopicInput" placeholder="Add a new topic..." />
+            <button id="addTopicBtn">Add Topic</button>
+          </div>
+          <div id="topicsList" class="topics-list"></div>
+        </section>
+
+        <!-- Entries Section -->
+        <section class="entries-section">
+          <h2>Entries</h2>
+          <div id="entriesContent" class="entries-content">
+            <p class="placeholder">Select a topic to view or add entries</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
