@@ -6,42 +6,242 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #fafafa;
+  background: white;
   color: #1a1a1a;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
-.container {
-  max-width: 1200px;
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.info-view {
+  max-width: 900px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 60px 40px 80px;
 }
 
-header {
-  margin-bottom: 32px;
+/* Header */
+.main-header {
+  margin-bottom: 60px;
+  padding-bottom: 40px;
   border-bottom: 1px solid #e0e0e0;
-  padding-bottom: 16px;
 }
 
-header h1 {
-  font-size: 20px;
+.main-header h1 {
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.main-header h1 a:hover {
+  opacity: 0.6;
+}
+
+.tagline {
+  font-size: 15px;
+  color: #666;
+  font-weight: 400;
+}
+
+/* Week Navigation */
+.week-nav {
+  margin-bottom: 60px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #999;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.week-btn {
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #d0d0d0;
+  color: #666;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.5px;
   cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
 }
 
-header h1:hover {
-  opacity: 0.7;
+.week-btn:hover {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.week-btn.active {
+  background: #1a1a1a;
+  color: white;
+  border-color: #1a1a1a;
+}
+
+/* Week Content */
+.week-content {
+  position: relative;
+}
+
+.week-section {
+  display: none;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.week-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.week-header {
+  margin-bottom: 40px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.week-header h2 {
+  font-size: 48px;
+  font-weight: 300;
+  color: #1a1a1a;
+}
+
+.week-title {
+  font-size: 20px;
+  font-weight: 400;
+  color: #333;
+  line-height: 1.4;
+}
+
+.week-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.week-body p {
+  margin-bottom: 20px;
+}
+
+.week-body p strong {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.week-body blockquote {
+  font-style: italic;
+  margin: 32px 0 8px;
+  padding-left: 24px;
+  border-left: 2px solid #1a1a1a;
+  color: #333;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.credit {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 24px !important;
+}
+
+/* Neuron Graphic */
+.neuron-graphic-week {
+  margin: 40px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.neuron-graphic-week svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+/* Structure Grid */
+.structure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.structure-item {
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  background: #f9f9f9;
+}
+
+.structure-title {
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.structure-item p {
+  font-size: 13px;
+  color: #666;
+  margin: 0;
+}
+
+/* Footer */
+.info-footer {
+  text-align: center;
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.primary-btn {
+  padding: 14px 32px;
+  background: #1a1a1a;
+  color: white;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+
+.primary-btn:hover {
+  opacity: 0.8;
+}
+
+/* App View */
+.app-view {
+  width: 100%;
 }
 
 .layout {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
-/* Progress Panel */
 .progress-panel {
   background: white;
   border: 1px solid #e0e0e0;
@@ -52,7 +252,7 @@ header h1:hover {
 }
 
 .panel-header {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -119,7 +319,25 @@ header h1:hover {
   cursor: pointer;
 }
 
-/* Main Content */
+.back-btn {
+  margin-top: 24px;
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #d0d0d0;
+  color: #333;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.back-btn:hover {
+  background: #f9f9f9;
+  border-color: #1a1a1a;
+}
+
 main {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -133,7 +351,7 @@ section {
 }
 
 .section-header {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -143,7 +361,6 @@ section {
   border-bottom: 1px solid #f0f0f0;
 }
 
-/* Topics */
 .add-topic {
   display: flex;
   gap: 8px;
@@ -168,9 +385,11 @@ section {
   background: #1a1a1a;
   color: white;
   border: none;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .add-topic button:hover {
@@ -212,7 +431,7 @@ section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .topic-stat {
@@ -230,20 +449,21 @@ section {
   margin-top: 8px;
   padding: 6px 10px;
   background: white;
-  color: #1a1a1a;
+  color: #d9534f;
   border: 1px solid #d0d0d0;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .topic-delete:hover {
-  background: #f0f0f0;
-  border-color: #1a1a1a;
+  background: #f9f9f9;
+  border-color: #d9534f;
 }
 
-/* Entries */
 .entries-content {
   display: flex;
   flex-direction: column;
@@ -271,7 +491,7 @@ section {
   font-weight: 600;
   margin-bottom: 4px;
   color: #333;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -312,7 +532,9 @@ section {
   background: white;
   cursor: pointer;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .btn-submit {
@@ -330,7 +552,7 @@ section {
 }
 
 .btn-cancel:hover {
-  background: #f0f0f0;
+  background: #f9f9f9;
 }
 
 .entry-item {
@@ -400,6 +622,8 @@ section {
   cursor: pointer;
   font-size: 11px;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .btn-delete {
@@ -472,142 +696,6 @@ section {
   display: block;
 }
 
-/* Info View */
-.info-view {
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.info-section {
-  background: white;
-  border: 1px solid #e0e0e0;
-  padding: 24px;
-  margin-bottom: 20px;
-}
-
-.info-section .section-header {
-  margin-bottom: 16px;
-}
-
-.info-section p {
-  line-height: 1.8;
-  color: #333;
-  font-size: 14px;
-  margin-bottom: 16px;
-}
-
-.info-section blockquote {
-  border-left: 3px solid #1a1a1a;
-  padding-left: 16px;
-  margin: 20px 0;
-  font-style: italic;
-  color: #333;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.intro-section {
-  padding-bottom: 24px;
-  border-bottom: 1px solid #d0d0d0;
-  margin-bottom: 24px;
-}
-
-.neuron-graphic {
-  background: white;
-  border: 1px solid #e0e0e0;
-  padding: 32px 24px;
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.neuron-graphic svg {
-  width: 100%;
-  max-width: 320px;
-  height: auto;
-  display: block;
-}
-
-.info-footer {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.primary-btn {
-  padding: 12px 32px;
-  background: #1a1a1a;
-  color: white;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  letter-spacing: 0.5px;
-}
-
-.primary-btn:hover {
-  background: #333;
-}
-
-.back-btn {
-  margin-top: 24px;
-  padding: 8px 12px;
-  background: white;
-  border: 1px solid #d0d0d0;
-  color: #333;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  width: 100%;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.back-btn:hover {
-  background: #f9f9f9;
-}
-
-.app-view {
-  width: 100%;
-}
-
-/* Brain Structures */
-.brain-structures {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.structure-group {
-  border-left: 2px solid #333;
-  padding-left: 16px;
-}
-
-.group-title {
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #333;
-  margin-bottom: 12px;
-}
-
-.structure-list {
-  list-style: none;
-}
-
-.structure-list li {
-  margin-bottom: 10px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #333;
-}
-
-.structure-name {
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
 /* Responsive */
 @media (max-width: 1024px) {
   .layout {
@@ -624,24 +712,39 @@ section {
 }
 
 @media (max-width: 768px) {
-  .container {
-    padding: 16px;
+  .info-view {
+    padding: 40px 24px 60px;
   }
 
-  header h1 {
-    font-size: 18px;
+  .main-header h1 {
+    font-size: 24px;
+  }
+
+  .week-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .week-header h2 {
+    font-size: 36px;
+  }
+
+  .structure-grid {
+    grid-template-columns: 1fr;
   }
 
   .layout {
-    gap: 16px;
-  }
-
-  main {
+    grid-template-columns: 1fr;
+    padding: 16px;
     gap: 16px;
   }
 
   section {
     padding: 16px;
+  }
+
+  main {
+    gap: 16px;
   }
 
   .add-topic {
@@ -655,6 +758,5 @@ section {
 
   .topic-stats {
     grid-template-columns: 1fr;
-    gap: 4px;
   }
 }

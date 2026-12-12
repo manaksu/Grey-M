@@ -6,9 +6,21 @@ const API_BASE = '/api';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
+  // Week navigation
+  document.querySelectorAll('.week-btn').forEach(btn => {
+    btn.addEventListener('click', switchWeek);
+  });
+
   document.getElementById('startTrackingBtn').addEventListener('click', showApp);
   document.getElementById('backBtn').addEventListener('click', showInfo);
-  document.querySelector('header h1').addEventListener('click', showInfo);
+
+  const headerLink = document.querySelector('.main-header h1 a');
+  if (headerLink) {
+    headerLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showInfo();
+    });
+  }
 
   loadTopics();
   loadProgress();
@@ -17,6 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Enter') addTopic();
   });
 });
+
+function switchWeek(e) {
+  const week = e.target.dataset.week;
+
+  // Update active section
+  document.querySelectorAll('.week-section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-week="${week}"].week-section`).classList.add('active');
+
+  // Update active button
+  document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+}
 
 function showInfo() {
   document.getElementById('infoView').style.display = 'block';
