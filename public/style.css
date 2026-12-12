@@ -5,11 +5,17 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
   background: white;
   color: #1a1a1a;
   font-size: 15px;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, .week-detail-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
 }
 
 a {
@@ -41,9 +47,10 @@ html {
 }
 
 .week-num {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: 15px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: #6a6a6a;
   min-width: 25px;
   padding: 0 1px 18px;
@@ -71,7 +78,7 @@ html {
 }
 
 .week-num.future {
-  color: #3a3a3a;
+  color: #555;
   cursor: default;
 }
 
@@ -83,7 +90,8 @@ html {
 .week-num.current {
   background: #f2f2f2;
   color: #141414;
-  font-size: 18px;
+  font-size: 15px;
+  font-weight: 600;
   margin-top: 10px;
   min-width: 32px;
   padding-bottom: 16px;
@@ -142,11 +150,11 @@ html {
 }
 
 .week-detail-title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: 32px;
-  line-height: 1.2;
-  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 8px;
 }
 
 .week-detail-dates {
@@ -271,8 +279,9 @@ html {
 }
 
 .plan-week-num {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: #999;
   min-width: 22px;
 }
@@ -360,10 +369,11 @@ html {
 }
 
 .page-header h1 {
-  font-size: 36px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  margin-bottom: 8px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 10px;
 }
 
 .page-header p {
@@ -372,9 +382,11 @@ html {
 }
 
 section h2 {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-  margin-bottom: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 16px;
 }
 
 section h3 {
@@ -397,13 +409,14 @@ section p {
 }
 
 blockquote {
-  font-style: italic;
-  margin: 24px 0 4px;
-  padding-left: 24px;
+  margin: 28px 0 6px;
+  padding-left: 20px;
   border-left: 2px solid #1a1a1a;
-  color: #333;
-  font-size: 15px;
-  line-height: 1.8;
+  color: #1a1a1a;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
 }
 
 .quote-credit {
@@ -428,10 +441,8 @@ blockquote {
 
 .neuron-section figcaption {
   margin-top: 14px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 13px;
-  color: #666;
+  font-size: 12px;
+  color: #888;
 }
 
 /* Brain Structures */
